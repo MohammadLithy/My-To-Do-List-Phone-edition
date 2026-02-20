@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Goals | Mobile Responsive</title>
+    <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css" />
+    <script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <script>
+        const alarmSound = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
+        function playAlarm() {
+            alarmSound.currentTime = 0;
+            alarmSound.play().catch(e => console.log("Audio waiting..."));
+        }
+
+        function triggerPDF() {
+            const listElement = document.getElementById('goal-list');
+            const goals = listElement.querySelectorAll('.goal-item');
+            if(goals.length === 0) return;
+            const pdfView = document.createElement('div');
+            pdfView.style.padding = "40px";
+            pdfView.style.fontFamily = "Arial, sans-serif";
+            pdfView.innerHTML = `<h1 style="text-align:center; color:#1e1b4b; border-bottom:3px solid #818cf8; padding-bottom:15px; margin-bottom:30px;">MY DAILY GOALS</h1>`;
+            goals.forEach(goal => {
+                const title = goal.querySelector('.goal-title').innerText;
+                const date = goal.querySelector('.date-badge').innerText.replace(/\s+/g, ' ').trim();
+                const time = goal.querySelector('.goal-target-time').innerText;
+                const isDone = goal.classList.contains('completed-task');
+                pdfView.innerHTML += `
+                    <div style="margin-bottom:20px; padding:15px; border-left:5px solid ${isDone ? '#10b981' : '#818cf8'}; background:#f8fafc;">
+                        <div style="color:#64748b; font-size:12px; font-weight:bold; text-transform:uppercase;">${date} @ ${time}</div>
+                        <div style="font-size:18px; font-weight:bold; color:#1e293b; margin-top:5px;">${isDone ? '✓ ' : '○ '} ${title}</div>
+                    </div>`;
+            });
+            html2pdf().set({ margin: 10, filename: 'My_Aura_Goals.pdf' }).from(pdfView).save();
+        }
+
+        function openPicker(id) { document.getElementById(id).showPicker(); }
+        
+        function showNotification(taskName) {
+            playAlarm();
+            const container = document.getElementById('notification-center');
+            const toast = document.createElement('div');
+            toast.className = 'toast-alert';
+            toast.innerHTML = `<div style="font-weight:800; color:#f59e0b; font-size:0.7rem; margin-bottom:4px;">⏰ STARTING NOW</div><div style="font-weight:400; font-size:0.9rem;">${taskName}</div>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 500); }, 10000);
+            toast.onclick = () => toast.remove();
+        }
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;400;800&display=swap');
+        :root { --accent: #6366f1; --success: #10b981; --danger: #ef4444; --warning: #f59e0b; --text: #1e293b; }
+
+        body, html { 
+            margin: 0; padding: 0; width: 100%; height: 100%; 
+            background: #f1f5f9; color: var(--text); 
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .bg-layer { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: radial-gradient(circle at 10% 90%, #e0e7ff 0%, #f1f5f9 100%); 
+            z-index: -1; 
+        }
+        
+        .dashboard { 
+            display: grid; 
+            grid-template-columns: 1fr 1.5fr; 
+            width: 100%; 
+            height: 100vh; 
+        }
+        
+        .time-panel { 
+            display: flex; flex-direction: column; justify-content: center; align-items: center; 
+            padding: 20px; background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .glass-panel { 
+            background: rgba(255, 255, 255, 0.6); 
+            backdrop-filter: blur(20px); 
+            border-left: 1px solid rgba(255, 255, 255, 0.5); 
+            padding: 40px; display: flex; flex-direction: column; height: 100vh; box-sizing: border-box;
+        }
+
+        /* MOBILE ADJUSTMENTS */
+        @media (max-width: 768px) {
+            .dashboard { grid-template-columns: 1fr; height: auto; }
+            .time-panel { height: 30vh; border-bottom: 1px solid rgba(0,0,0,0.05); }
+            .time-panel h1 { font-size: 5rem !important; }
+            .glass-panel { height: 70vh; padding: 20px; border-left: none; }
+            .board-title { font-size: 1.2rem; }
+            .time-panel h1 { font-size: 6rem; }
+            #notification-center { top: 10px; right: 10px; left: 10px; }
+            .toast-alert { min-width: auto; }
+        }
+        
+        .board-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-shrink: 0; }
+        .board-title { font-weight: 800; letter-spacing: 2px; color: var(--accent); border-left: 4px solid var(--accent); padding-left: 10px; }
+
+        .input-stack { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; flex-shrink: 0; }
+        
+        .clickable-wrapper { 
+            position: relative; display: flex; align-items: center; flex: 1; cursor: pointer;
+            background: white; border-radius: 12px; border: 1px solid rgba(0,0,0,0.05);
+        }
+        .clickable-wrapper svg { position: absolute; left: 12px; width: 18px; color: var(--accent); pointer-events: none; }
+        .clickable-wrapper input { width: 100%; background: transparent; border: none; padding: 12px 12px 12px 40px; color: var(--text); outline: none; cursor: pointer; font-size: 14px;}
+
+        .add-btn { background: var(--accent); color: white; border: none; padding: 15px; border-radius: 12px; font-weight: 800; cursor: pointer; transition: 0.3s; }
+        .pdf-btn { background: white; color: var(--accent); border: 1px solid var(--accent); padding: 5px 12px; border-radius: 8px; font-weight: 800; cursor: pointer; font-size: 0.7rem;}
+
+        #goal-list { flex: 1; overflow-y: auto; padding-bottom: 20px; }
+        #goal-list::-webkit-scrollbar { width: 4px; }
+
+        .goal-item { background: white; border: 1px solid rgba(0,0,0,0.05); border-radius: 15px; margin-bottom: 10px; display: flex; align-items: center; min-height: 70px; flex-shrink: 0; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
+        .starting-soon { border: 1px solid var(--warning) !important; box-shadow: 0 0 15px rgba(245, 158, 11, 0.15); }
+        .completed-task { opacity: 0.5; filter: grayscale(0.8); }
+        
+        .date-badge { background: var(--accent); width: 60px; height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; border-radius: 15px 0 0 15px; color: white; font-size: 0.8rem;}
+        .goal-content { flex: 1; padding: 0 15px; }
+        .goal-title { font-size: 0.95rem; font-weight: 800; color: #334155; }
+        
+        .done-trigger { background: rgba(16, 185, 129, 0.1); border: 1px solid var(--success); color: var(--success); padding: 5px 10px; border-radius: 8px; font-weight: 800; font-size: 0.6rem; cursor: pointer; margin-right: 10px; }
+        .remove-trigger { background: transparent; color: var(--danger); border: 1px solid var(--danger); border-radius: 50%; width: 24px; height: 24px; cursor: pointer; margin-right: 15px; font-size: 10px;}
+        
+        .time-panel h1 { font-size: 8rem; font-weight: 800; margin:0; letter-spacing: -4px; color: var(--text); transition: 0.3s; }
+        
+        #notification-center { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+        .toast-alert { background: white; border-left: 4px solid var(--warning); padding: 15px; border-radius: 8px; color: var(--text); box-shadow: 0 10px 20px rgba(0,0,0,0.1); animation: slideIn 0.4s ease-out; }
+        @keyframes slideIn { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    </style>
+</head>
+<body>
+    <div id="notification-center"></div>
+    <div class="bg-layer"></div>
+    <div class="dashboard">
+        <div class="time-panel">
+            <h1 id="clock">00:00</h1>
+            <div id="date-full" style="opacity:0.6; letter-spacing:2px; font-size: 0.9rem; margin-top: 5px;">LOADING...</div>
+        </div>
+        <div class="glass-panel">
+            <div class="board-header">
+                <h2 class="board-title">To Do List</h2>
+                <button class="pdf-btn" onclick="triggerPDF()">PDF</button>
+            </div>
+            
+            <div class="input-stack">
+                <input type="text" id="goal_in" placeholder="Task name..." style="background:white; border-radius:12px; border:1px solid rgba(0,0,0,0.1); padding:12px; color:var(--text); font-size: 14px;">
+                <div style="display:flex; gap:8px;">
+                    <div class="clickable-wrapper" onclick="openPicker('date_in')">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        <input type="date" id="date_in">
+                    </div>
+                    <div class="clickable-wrapper" onclick="openPicker('time_in')">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <input type="time" id="time_in">
+                    </div>
+                </div>
+                <button class="add-btn" id="activate_btn">ADD TASK</button>
+            </div>
+
+            <div id="goal-list"></div>
+        </div>
+    </div>
+
+    <script type="py">
+        from pyscript import document, window
+        from datetime import datetime
+        import json
+        from pyodide.ffi import create_proxy
+
+        DB_KEY = "aura_final_v1"
+        ALARMED_TASKS = set()
+
+        def update_clock():
+            now = datetime.now()
+            ct_str, cd_str = now.strftime("%H:%M"), now.strftime("%Y-%m-%d")
+            document.getElementById("clock").innerText = ct_str
+            document.getElementById("date-full").innerText = now.strftime("%A, %b %d")
+            
+            goals = load_goals()
+            needs_refresh = False
+            for idx, g in enumerate(goals):
+                if not g.get('done') and g['date'] == cd_str and g['time'] == ct_str:
+                    tid = f"{g['text']}-{g['time']}"
+                    if tid not in ALARMED_TASKS:
+                        window.showNotification(g['text'])
+                        ALARMED_TASKS.add(tid)
+                        needs_refresh = True
+            if needs_refresh: refresh_ui()
+
+        def load_goals():
+            raw = window.localStorage.getItem(DB_KEY)
+            return json.loads(raw) if raw else []
+
+        def save_goals(goals):
+            window.localStorage.setItem(DB_KEY, json.dumps(goals))
+
+        def refresh_ui():
+            container = document.getElementById("goal-list")
+            container.innerHTML = ""
+            goals = load_goals()
+            now = datetime.now()
+            curr_t, curr_d = now.strftime("%H:%M"), now.strftime("%Y-%m-%d")
+
+            for idx, g in enumerate(goals):
+                is_done = g.get('done', False)
+                is_active = not is_done and g['date'] == curr_d and g['time'] == curr_t
+                try:
+                    dt = datetime.strptime(g['date'], '%Y-%m-%d')
+                    m, d = dt.strftime('%b'), dt.strftime('%d')
+                except: m, d = "??", "??"
+                item = document.createElement("div")
+                item.className = f"goal-item {'completed-task' if is_done else ''} {'starting-soon' if is_active else ''}"
+                done_btn = f'<button class="done-trigger" id="done-{idx}">DONE</button>' if not is_done else '<span style="color:var(--success); font-weight:800; font-size:0.6rem; margin-right:10px;">✔</span>'
+                item.innerHTML = f"""
+                    <div class="date-badge"><span>{m}</span><span>{d}</span></div>
+                    <div class="goal-content">
+                        <div class="goal-title">{g['text']}</div>
+                        <div style="font-size:0.7rem; color:var(--accent);">⏰ <span class="goal-target-time">{g['time']}</span></div>
+                    </div>
+                    <div style="display:flex; align-items:center;">
+                        {done_btn}
+                        <button class="remove-trigger" id="del-{idx}">✕</button>
+                    </div>"""
+                container.appendChild(item)
+                if not is_done:
+                    def handle_done(e, i=idx):
+                        data = load_goals(); data[i]['done'] = True; save_goals(data); refresh_ui()
+                    document.getElementById(f"done-{idx}").onclick = create_proxy(handle_done)
+                def handle_del(e, i=idx):
+                    data = load_goals(); data.pop(i); save_goals(data); refresh_ui()
+                document.getElementById(f"del-{idx}").onclick = create_proxy(handle_del)
+
+        def add_item(e):
+            t, d, m = document.getElementById("goal_in").value, document.getElementById("date_in").value, document.getElementById("time_in").value
+            if t and d and m:
+                goals = load_goals(); goals.append({"text": t, "date": d, "time": m, "done": False}); save_goals(goals)
+                document.getElementById("goal_in").value = ""; refresh_ui()
+
+        document.getElementById("activate_btn").onclick = create_proxy(add_item)
+        update_clock()
+        refresh_ui()
+        window.setInterval(create_proxy(update_clock), 1000)
+    </script>
+</body>
+</html>
